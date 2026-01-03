@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 // 특정 메모 조회
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -18,9 +18,11 @@ export async function GET(
       );
     }
 
+    const { id } = await params;
+
     const memo = await prisma.memo.findFirst({
       where: {
-        id: params.id,
+        id: id,
         userId: session.user.id
       }
     });
@@ -45,7 +47,7 @@ export async function GET(
 // 메모 수정
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -66,10 +68,12 @@ export async function PUT(
       );
     }
 
+    const { id } = await params;
+
     // 메모가 존재하고 현재 사용자의 것인지 확인
     const existingMemo = await prisma.memo.findFirst({
       where: {
-        id: params.id,
+        id: id,
         userId: session.user.id
       }
     });
@@ -83,7 +87,7 @@ export async function PUT(
 
     const memo = await prisma.memo.update({
       where: {
-        id: params.id
+        id: id
       },
       data: {
         title,
@@ -104,7 +108,7 @@ export async function PUT(
 // 메모 삭제
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -116,10 +120,12 @@ export async function DELETE(
       );
     }
 
+    const { id } = await params;
+
     // 메모가 존재하고 현재 사용자의 것인지 확인
     const existingMemo = await prisma.memo.findFirst({
       where: {
-        id: params.id,
+        id: id,
         userId: session.user.id
       }
     });
@@ -133,7 +139,7 @@ export async function DELETE(
 
     await prisma.memo.delete({
       where: {
-        id: params.id
+        id: id
       }
     });
 
